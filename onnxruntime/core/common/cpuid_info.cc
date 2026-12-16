@@ -94,7 +94,8 @@ void CPUIDInfo::LogEarlyWarning(std::string_view message) {
   if (logging::LoggingManager::HasDefaultLogger()) {
     LOGS_DEFAULT(WARNING) << message;
   } else {
-    std::cerr << "onnxruntime cpuid_info warning: " << message << "\n";
+    std::fprintf(stderr, "onnxruntime cpuid_info warning: %.*s\n",
+                 static_cast<int>(message.size()), message.data());
   }
 }
 

@@ -436,7 +436,6 @@ endif()
 add_library(safeint_interface IMPORTED INTERFACE)
 target_include_directories(safeint_interface INTERFACE ${safeint_SOURCE_DIR})
 
-
 # Flatbuffers
 if(onnxruntime_USE_VCPKG)
   find_package(flatbuffers REQUIRED)
@@ -489,6 +488,11 @@ namespace std { using ::getenv; }
     if(TARGET flatc)
       target_compile_options(flatc PRIVATE /FI${CMAKE_BINARY_DIR}/gdk_cstdlib_wrapper.h)
     endif()
+  endif()
+endif()
+if(CMAKE_SYSTEM_NAME STREQUAL "QNX")
+  if(TARGET flatbuffers::flatbuffers_shared AND NOT TARGET flatbuffers::flatbuffers)
+    add_library(flatbuffers::flatbuffers ALIAS flatbuffers::flatbuffers_shared)
   endif()
 endif()
 endif()

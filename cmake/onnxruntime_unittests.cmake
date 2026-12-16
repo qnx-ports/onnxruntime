@@ -1578,6 +1578,8 @@ endif()
       if(UNIX)
         if (APPLE)
           set(onnxruntime_runtime_path_test_shared_library_link_flags "-Xlinker -dead_strip")
+        elseif (QNX)
+          set(ONNXRUNTIME_CUSTOM_OP_LIB_LINK_FLAG "-Wl,--version-script=${TEST_SRC_DIR}/testdata/custom_op_library/custom_op_library.lds -Wl,--no-undefined -Wl,--gc-sections -Wl,-z,noexecstack")
         elseif (NOT CMAKE_SYSTEM_NAME MATCHES "AIX")
           string(CONCAT onnxruntime_runtime_path_test_shared_library_link_flags
                  "-Xlinker --version-script=${TEST_SRC_DIR}/shared_lib/runtime_path_test_shared_library/runtime_path_test_shared_library.lds "

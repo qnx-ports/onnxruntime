@@ -304,14 +304,22 @@ Status Environment::Initialize(std::unique_ptr<logging::LoggingManager> logging_
 #ifdef USE_DML
       dml::RegisterDmlSchemas();
 #endif
-      RegisterOnnxOperatorSetSchema();
+      // Skip explicit registration if schemas were already statically registered
+      // (e.g., when linking against a system libonnx built without __ONNX_DISABLE_STATIC_REGISTRATION).
+      if (ONNX_NAMESPACE::OpSchemaRegistry::Schema("Add", 1, onnxruntime::kOnnxDomain) == nullptr) {
+        RegisterOnnxOperatorSetSchema();
+      }
 
 #ifndef DISABLE_ML_OPS
-      RegisterOnnxMLOperatorSetSchema();
+      if (ONNX_NAMESPACE::OpSchemaRegistry::Schema("LabelEncoder", 1, onnxruntime::kMLDomain) == nullptr) {
+        RegisterOnnxMLOperatorSetSchema();
+      }
 #endif
 
 #if defined(ENABLE_TRAINING_OPS)
-      RegisterOnnxTrainingOperatorSetSchema();
+      if (ONNX_NAMESPACE::OpSchemaRegistry::Schema("Adagrad", 1, ONNX_NAMESPACE::AI_ONNX_TRAINING_DOMAIN) == nullptr) {
+        RegisterOnnxTrainingOperatorSetSchema();
+      }
 #endif
 
 #if defined(ENABLE_TRAINING_OPS)

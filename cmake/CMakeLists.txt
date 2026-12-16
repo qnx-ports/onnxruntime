@@ -9,6 +9,9 @@ cmake_minimum_required(VERSION 3.28)
 cmake_policy(SET CMP0104 OLD)
 # Project
 project(onnxruntime C CXX ASM)
+if(CMAKE_SYSTEM_NAME STREQUAL "QNX" AND CMAKE_SYSTEM_PROCESSOR STREQUAL "unknown")
+  set(CMAKE_SYSTEM_PROCESSOR "x86_64")
+endif()
 
 # Disable fast-math for Intel oneAPI compiler
 if("${CMAKE_CXX_COMPILER_ID}" MATCHES "IntelLLVM")
@@ -1081,7 +1084,9 @@ function(onnxruntime_set_compile_flags target_name)
       target_compile_definitions(${target_name} PRIVATE USE_KLEIDIAI)
     endif()
 
-    set_target_properties(${target_name} PROPERTIES COMPILE_WARNING_AS_ERROR ON)
+    if (NOT CMAKE_SYSTEM_NAME STREQUAL "QNX")
+      set_target_properties(${target_name} PROPERTIES COMPILE_WARNING_AS_ERROR ON)
+    endif()
     if (onnxruntime_USE_CUDA)
       # Suppress a "conversion_function_not_usable" warning in gsl/span
       target_compile_options(${target_name} PRIVATE "$<$<COMPILE_LANGUAGE:CUDA>:SHELL:-Xcudafe \"--diag_suppress=conversion_function_not_usable\">")

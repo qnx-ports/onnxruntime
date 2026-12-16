@@ -62,9 +62,12 @@ def check_distro_info():
         returned_output = subprocess.check_output("oslevel")
         __my_distro_ver__str = returned_output.decode("utf-8")
         __my_distro_ver = __my_distro_ver__str[:3]
+    elif __my_system__ == "qnx":
+        __my_distro__ = __my_system__
+        __my_distro_ver__ = platform.release().lower()
     else:
         warnings.warn(
-            f"Unsupported platform ({__my_system__}). ONNX Runtime supports Linux, macOS, AIX and Windows platforms, only."
+            f"Unsupported platform ({__my_system__}). ONNX Runtime supports Linux, macOS, AIX, QNX and Windows platforms, only."
         )
 
 
